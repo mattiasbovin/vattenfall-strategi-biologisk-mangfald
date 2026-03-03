@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ArcGIS × Vattenfall — Geospatiala lösningar för biologisk mångfald</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --deep: #0a1a2e;
+  --forest: #1a3c34;
+  --moss: #2d6a4f;
+  --leaf: #40916c;
+  --spring: #52b788;
+  --light-green: #b7e4c7;
+  --cream: #f0f7f4;
+  --white: #ffffff;
+  --gold: #d4a843;
+  --warm: #e8d5b7;
+  --text: #1a1a2e;
+  --text-light: #4a5568;
+  --vattenfall-blue: #1b5e91;
+  --vattenfall-yellow: #ffc72c;
+  --esri-teal: #00897b;
+  --card-shadow: 0 4px 24px rgba(0,0,0,0.08);
+  --card-hover: 0 12px 48px rgba(0,0,0,0.15);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Instrument Sans', sans-serif;
+  color: var(--text);
+  background: var(--cream);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ============ HERO ============ */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: linear-gradient(165deg, var(--deep) 0%, var(--forest) 40%, var(--moss) 70%, var(--leaf) 100%);
+  overflow: hidden;
+  padding: 2rem;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 800px 600px at 20% 50%, rgba(82,183,136,0.15) 0%, transparent 70%),
+    radial-gradient(ellipse 600px 400px at 80% 30%, rgba(27,94,145,0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 400px 400px at 50% 80%, rgba(212,168,67,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size: 60px 60px;
+  animation: gridDrift 20s linear infinite;
+}
+
+@keyframes gridDrift {
+  0% { transform: translate(0, 0); }
+  100% { transform: translate(60px, 60px); }
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  max-width: 900px;
+}
+
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(255,255,255,0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 100px;
+  padding: 0.5rem 1.2rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--light-green);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+  animation: fadeSlideUp 0.8s ease-out both;
+}
+
+.hero-badge .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--spring);
+  animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+h1 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  color: var(--white);
+  line-height: 1.1;
+  margin-bottom: 1.5rem;
+  animation: fadeSlideUp 0.8s 0.15s ease-out both;
+}
+
+h1 em {
+  font-style: italic;
+  color: var(--spring);
+}
+
+.hero-sub {
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  color: rgba(255,255,255,0.7);
+  line-height: 1.6;
+  max-width: 650px;
+  margin: 0 auto 2.5rem;
+  animation: fadeSlideUp 0.8s 0.3s ease-out both;
+}
+
+.hero-logos {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  animation: fadeSlideUp 0.8s 0.45s ease-out both;
+}
+
+.hero-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+  font-size: 1rem;
+  color: rgba(255,255,255,0.9);
+  letter-spacing: 0.02em;
+}
+
+.logo-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+}
+
+.logo-vattenfall { background: var(--vattenfall-blue); }
+.logo-esri { background: var(--esri-teal); }
+.logo-x { color: rgba(255,255,255,0.4); font-size: 1.5rem; font-weight: 300; }
+
+.scroll-hint {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  color: rgba(255,255,255,0.4);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  animation: fadeSlideUp 0.8s 0.6s ease-out both;
+}
+
+.scroll-line {
+  width: 1px;
+  height: 40px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.4), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+
+@keyframes scrollPulse {
+  0%, 100% { opacity: 1; height: 40px; }
+  50% { opacity: 0.3; height: 30px; }
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============ INTRO ============ */
+.intro {
+  padding: 6rem 2rem;
+  max-width: 900px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.section-label {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--moss);
+  margin-bottom: 1rem;
+  position: relative;
+  padding: 0 0 0.5rem;
+}
+
+.section-label::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30px;
+  height: 2px;
+  background: var(--spring);
+}
+
+h2 {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  line-height: 1.2;
+  margin-bottom: 1.5rem;
+  color: var(--deep);
+}
+
+.intro p {
+  font-size: 1.1rem;
+  line-height: 1.7;
+  color: var(--text-light);
+}
+
+/* ============ SOLUTION CARDS ============ */
+.solutions-section {
+  padding: 0 2rem 6rem;
+}
+
+.solutions-grid {
+  max-width: 1300px;
+  margin: 0 auto;
+  display: grid;
+  gap: 2rem;
+}
+
+.solution-card {
+  background: var(--white);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: var(--card-shadow);
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 420px;
+  opacity: 0;
+  transform: translateY(40px);
+  animation: cardReveal 0.6s ease-out forwards;
+}
+
+.solution-card:hover {
+  box-shadow: var(--card-hover);
+  transform: translateY(-4px);
+}
+
+.solution-card:nth-child(1) { animation-delay: 0.1s; }
+.solution-card:nth-child(2) { animation-delay: 0.2s; }
+.solution-card:nth-child(3) { animation-delay: 0.3s; }
+.solution-card:nth-child(4) { animation-delay: 0.4s; }
+.solution-card:nth-child(5) { animation-delay: 0.5s; }
+.solution-card:nth-child(6) { animation-delay: 0.6s; }
+.solution-card:nth-child(7) { animation-delay: 0.7s; }
+
+@keyframes cardReveal {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card-visual {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 2.5rem;
+  overflow: hidden;
+}
+
+.card-visual::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.card-visual.theme-hydro { background: linear-gradient(135deg, #0b3d5c, #1a6b8a, #2d8faf); }
+.card-visual.theme-wind { background: linear-gradient(135deg, #1a3c34, #2d6a4f, #40916c); }
+.card-visual.theme-species { background: linear-gradient(135deg, #5c3a1e, #8b6914, #c4983d); }
+.card-visual.theme-supply { background: linear-gradient(135deg, #2e2654, #4a3f82, #6b5fb5); }
+.card-visual.theme-climate { background: linear-gradient(135deg, #1a2744, #2d4a7a, #4070b0); }
+.card-visual.theme-nature { background: linear-gradient(135deg, #1a4030, #2d7050, #3da06a); }
+.card-visual.theme-monitoring { background: linear-gradient(135deg, #3a1a4a, #6b2d8a, #9040b0); }
+
+.card-visual-icon {
+  position: relative;
+  z-index: 1;
+  font-size: 4rem;
+  margin-bottom: 1.5rem;
+  filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+}
+
+.card-visual-number {
+  position: absolute;
+  top: 1.5rem;
+  left: 2rem;
+  z-index: 1;
+  font-family: 'DM Serif Display', serif;
+  font-size: 1rem;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 0.05em;
+}
+
+.card-visual-title {
+  position: relative;
+  z-index: 1;
+  font-family: 'DM Serif Display', serif;
+  font-size: 1.6rem;
+  color: var(--white);
+  line-height: 1.2;
+}
+
+.card-content {
+  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.card-challenge {
+  background: var(--cream);
+  border-radius: 12px;
+  padding: 1.2rem 1.5rem;
+}
+
+.card-challenge-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--moss);
+  margin-bottom: 0.4rem;
+}
+
+.card-challenge p {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text-light);
+}
+
+.card-capabilities {
+  flex: 1;
+}
+
+.card-capabilities h4 {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--moss);
+  margin-bottom: 0.8rem;
+}
+
+.capability-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: linear-gradient(135deg, var(--forest), var(--moss));
+  color: var(--white);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.4rem 0.8rem;
+  border-radius: 100px;
+  margin: 0.2rem 0.15rem;
+  transition: transform 0.2s;
+}
+
+.capability-tag:hover {
+  transform: scale(1.05);
+}
+
+.capability-tag .tag-num {
+  background: rgba(255,255,255,0.2);
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+}
+
+.card-products {
+  padding-top: 1rem;
+  border-top: 1px solid #e8e8e8;
+}
+
+.card-products-label {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #999;
+  margin-bottom: 0.5rem;
+}
+
+.product-list {
+  font-size: 0.8rem;
+  color: var(--text-light);
+  line-height: 1.6;
+}
+
+/* ============ MATRIX ============ */
+.matrix-section {
+  padding: 6rem 2rem;
+  background: var(--deep);
+  position: relative;
+  overflow: hidden;
+}
+
+.matrix-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 600px 400px at 20% 20%, rgba(45,106,79,0.15) 0%, transparent 60%),
+    radial-gradient(ellipse 400px 300px at 80% 80%, rgba(27,94,145,0.1) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+.matrix-content {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.matrix-section .section-label {
+  color: var(--spring);
+}
+
+.matrix-section .section-label::after {
+  background: var(--spring);
+}
+
+.matrix-section h2 {
+  color: var(--white);
+  text-align: center;
+}
+
+.matrix-section .intro-text {
+  text-align: center;
+  color: rgba(255,255,255,0.6);
+  max-width: 700px;
+  margin: 0 auto 3rem;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.matrix-table-wrap {
+  overflow-x: auto;
+  border-radius: 16px;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.3);
+}
+
+.matrix-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: rgba(255,255,255,0.03);
+  font-size: 0.8rem;
+  min-width: 900px;
+}
+
+.matrix-table thead th {
+  background: rgba(255,255,255,0.06);
+  color: var(--spring);
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 1rem 0.8rem;
+  text-align: center;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  position: sticky;
+  top: 0;
+}
+
+.matrix-table thead th:first-child {
+  text-align: left;
+  min-width: 220px;
+}
+
+.matrix-table tbody tr {
+  transition: background 0.2s;
+}
+
+.matrix-table tbody tr:hover {
+  background: rgba(255,255,255,0.04);
+}
+
+.matrix-table td {
+  padding: 0.8rem;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  color: rgba(255,255,255,0.7);
+  text-align: center;
+  vertical-align: middle;
+}
+
+.matrix-table td:first-child {
+  text-align: left;
+  font-weight: 600;
+  color: rgba(255,255,255,0.9);
+}
+
+.matrix-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  transition: transform 0.2s;
+}
+
+.matrix-dot:hover { transform: scale(1.5); }
+
+.dot-primary {
+  background: var(--spring);
+  box-shadow: 0 0 8px rgba(82,183,136,0.4);
+}
+
+.dot-secondary {
+  background: rgba(82,183,136,0.35);
+  border: 1px solid rgba(82,183,136,0.5);
+}
+
+.dot-none { }
+
+.matrix-legend {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  margin-top: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: rgba(255,255,255,0.5);
+  font-size: 0.75rem;
+}
+
+/* ============ CTA ============ */
+.cta-section {
+  padding: 6rem 2rem;
+  text-align: center;
+  background: linear-gradient(180deg, var(--cream) 0%, #e0f0e8 100%);
+}
+
+.cta-section h2 {
+  margin-bottom: 1rem;
+}
+
+.cta-section p {
+  font-size: 1.05rem;
+  color: var(--text-light);
+  max-width: 600px;
+  margin: 0 auto 2rem;
+  line-height: 1.6;
+}
+
+.cta-steps {
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  max-width: 800px;
+  margin: 0 auto 3rem;
+}
+
+.cta-step {
+  background: var(--white);
+  border-radius: 16px;
+  padding: 2rem 1.5rem;
+  width: 220px;
+  box-shadow: var(--card-shadow);
+  transition: transform 0.3s;
+}
+
+.cta-step:hover { transform: translateY(-4px); }
+
+.cta-step-num {
+  font-family: 'DM Serif Display', serif;
+  font-size: 2rem;
+  color: var(--spring);
+  margin-bottom: 0.5rem;
+}
+
+.cta-step h4 {
+  font-size: 0.9rem;
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+  color: var(--deep);
+}
+
+.cta-step p {
+  font-size: 0.8rem;
+  color: var(--text-light);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* ============ FOOTER ============ */
+footer {
+  background: var(--deep);
+  color: rgba(255,255,255,0.4);
+  text-align: center;
+  padding: 3rem 2rem;
+  font-size: 0.8rem;
+  line-height: 1.6;
+}
+
+footer strong {
+  color: var(--spring);
+  font-weight: 600;
+}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 900px) {
+  .solution-card {
+    grid-template-columns: 1fr;
+    min-height: auto;
+  }
+  .card-visual {
+    min-height: 200px;
+  }
+  .hero-logos {
+    flex-direction: column;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 600px) {
+  .cta-steps {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><span class="dot"></span> Strategisk lösningskarta 2026</div>
+    <h1>Geospatial intelligens för <em>biologisk mångfald</em></h1>
+    <p class="hero-sub">Hur ArcGIS-plattformens 14 förmågor kan realisera Vattenfalls Biodiversity Transition Plan 2030 — från strategi till handling.</p>
+    <div class="hero-logos">
+      <div class="hero-logo"><div class="logo-icon logo-vattenfall">⚡</div> Vattenfall</div>
+      <span class="logo-x">×</span>
+      <div class="hero-logo"><div class="logo-icon logo-esri">🌐</div> Esri Sverige</div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    Utforska lösningar
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ===== INTRO ===== -->
+<section class="intro">
+  <div class="section-label">Utgångspunkt</div>
+  <h2>Från åtagande till operativt genomförande</h2>
+  <p>Vattenfalls Biodiversity Transition Plan 2030 identifierar konkreta utmaningar kring markanvändning, artpåverkan, leveranskedja och klimat. Varje utmaning har en tydlig geospatial dimension. Här presenterar vi sju lösningskoncept där ArcGIS-plattformen kan accelerera genomförandet — med befintlig teknik, idag.</p>
+</section>
+
+<!-- ===== SOLUTION CARDS ===== -->
+<section class="solutions-section">
+  <div class="solutions-grid">
+
+    <!-- CARD 1 -->
+    <div class="solution-card">
+      <div class="card-visual theme-hydro">
+        <div class="card-visual-number">Lösning 01</div>
+        <div class="card-visual-icon">🐟</div>
+        <div class="card-visual-title">Artskydds&shy;system för nordisk vattenkraft</div>
+      </div>
+      <div class="card-content">
+        <div class="card-challenge">
+          <div class="card-challenge-label">Vattenfalls åtagande</div>
+          <p>Handlingsplaner för nyckelarter i nordisk vattenkraft (2025). Fem innovativa biodiversitetslösningar inom vattenkraft senast 2030. Investering om 65 MSEK i biodiversitetsprogram.</p>
+        </div>
+        <div class="card-capabilities">
+          <h4>ArcGIS-förmågor som löser detta</h4>
+          <span class="capability-tag"><span class="tag-num">2</span> Spatial analys</span>
+          <span class="capability-tag"><span class="tag-num">3</span> Bild- &amp; fjärranalys</span>
+          <span class="capability-tag"><span class="tag-num">6</span> Fältappar</span>
+          <span class="capability-tag"><span class="tag-num">9</span> IoT &amp; realtid</span>
+          <span class="capability-tag"><span class="tag-num">10</span> AI-tolkning</span>
+          <span class="capability-tag"><span class="tag-num">5</span> Dashboards</span>
+        </div>
+        <div class="card-products">
+          <div class="card-products-label">Konkreta produkter</div>
+          <div class="product-list">ArcGIS Pro med Spatial Analyst · Field Maps för fältinventering · ArcGIS Velocity för realtidsövervakning av fiskpassager · Deep Learning för artidentifiering i kamerafällor · Dashboards för programuppföljning</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 2 -->
+    <div class="solution-card">
+      <div class="card-visual theme-wind">
+        <div class="card-visual-number">Lösning 02</div>
+        <div class="card-visual-icon">🌊</div>
+        <div class="card-visual-title">Naturinkluderande design — havsbaserad vindkraft</div>
+      </div>
+      <div class="card-content">
+        <div class="card-challenge">
+          <div class="card-challenge-label">Vattenfalls åtagande</div>
+          <p>Frivilligt FoU-program med €300 000/år (2025–2029). Utforska ytterligare biodiversitetsmål för on- och offshore. Bubbelgardiner, artificiella rev, fågelmigrationsforskning.</p>
+        </div>
+        <div class="card-capabilities">
+          <h4>ArcGIS-förmågor som löser detta</h4>
+          <span class="capability-tag"><span class="tag-num">2</span> Spatial analys</span>
+          <span class="capability-tag"><span class="tag-num">4</span> 3D-visualisering</span>
+          <span class="capability-tag"><span class="tag-num">10</span> AI-tolkning</span>
+          <span class="capability-tag"><span class="tag-num">9</span> IoT &amp; realtid</span>
+          <span class="capability-tag"><span class="tag-num">13</span> Digital tvilling</span>
+          <span class="capability-tag"><span class="tag-num">3</span> Fjärranalys</span>
+        </div>
+        <div class="card-products">
+          <div class="card-products-label">Konkreta produkter</div>
+          <div class="product-list">ArcGIS Pro 3D Analyst för undervattensmodellering · Velocity för realtidsspårning av fåglar/marina däggdjur · Deep Learning för automatisk artdetektion · Scene Viewer för visualisering av revstrukturer · Reality Capture för undervattensdokumentation</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 3 -->
+    <div class="solution-card">
+      <div class="card-visual theme-species">
+        <div class="card-visual-number">Lösning 03</div>
+        <div class="card-visual-icon">🦅</div>
+        <div class="card-visual-title">Biodiversitets&shy;hotspots i kraft&shy;lednings&shy;korridorer</div>
+      </div>
+      <div class="card-content">
+        <div class="card-challenge">
+          <div class="card-challenge-label">Vattenfalls åtagande</div>
+          <p>Förvaltningsplaner för 100 % av identifierade hotspot-områden i regionala kraftledningskorridorer senast 2026. Biodiversitetsåtgärder i minst 20 transformatorstationer till 2030.</p>
+        </div>
+        <div class="card-capabilities">
+          <h4>ArcGIS-förmågor som löser detta</h4>
+          <span class="capability-tag"><span class="tag-num">3</span> Bild- &amp; fjärranalys</span>
+          <span class="capability-tag"><span class="tag-num">2</span> Spatial analys</span>
+          <span class="capability-tag"><span class="tag-num">6</span> Fältappar</span>
+          <span class="capability-tag"><span class="tag-num">1</span> Kartografi</span>
+          <span class="capability-tag"><span class="tag-num">12</span> Datadelning</span>
+          <span class="capability-tag"><span class="tag-num">8</span> Spatial berikning</span>
+        </div>
+        <div class="card-products">
+          <div class="card-products-label">Konkreta produkter</div>
+          <div class="product-list">ArcGIS Image för klassificering av ängsmarker längs 250 km ledningar · Field Maps + Survey123 för floristisk inventering · Living Atlas med Artdatabankens data · ArcGIS Hub för delning med länsstyrelser · Pro för förvaltningsplansproduktion</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 4 -->
+    <div class="solution-card">
+      <div class="card-visual theme-supply">
+        <div class="card-visual-number">Lösning 04</div>
+        <div class="card-visual-icon">🔗</div>
+        <div class="card-visual-title">Geospatial leveranskedja — biodiversitetsrisk</div>
+      </div>
+      <div class="card-content">
+        <div class="card-challenge">
+          <div class="card-challenge-label">Vattenfalls åtagande</div>
+          <p>Hotspot-analys av biodiversitetspåverkan i leveranskedjan 2025. Hållbar biomassainköp enligt RED. Kontinuerlig bedömning av uranleverantörer. Integrera biodiversitet i upphandling.</p>
+        </div>
+        <div class="card-capabilities">
+          <h4>ArcGIS-förmågor som löser detta</h4>
+          <span class="capability-tag"><span class="tag-num">8</span> Geokodning &amp; berikning</span>
+          <span class="capability-tag"><span class="tag-num">2</span> Spatial analys</span>
+          <span class="capability-tag"><span class="tag-num">11</span> Big Data</span>
+          <span class="capability-tag"><span class="tag-num">5</span> Dashboards</span>
+          <span class="capability-tag"><span class="tag-num">12</span> Informationsportaler</span>
+        </div>
+        <div class="card-products">
+          <div class="card-products-label">Konkreta produkter</div>
+          <div class="product-list">ArcGIS Enrich för att berika leverantörsdata med biodiversitetsindex (STAR, MSA) · Spatial Analyst för multi-kriterieanalys av supply chain-risker · Dashboards för upphandlingsöversikt · Hub för transparens mot ESRS E4-rapportering</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 5 -->
+    <div class="solution-card">
+      <div class="card-visual theme-climate">
+        <div class="card-visual-number">Lösning 05</div>
+        <div class="card-visual-icon">📊</div>
+        <div class="card-visual-title">Biodiversity Footprint Assessment — spatialt</div>
+      </div>
+      <div class="card-content">
+        <div class="card-challenge">
+          <div class="card-challenge-label">Vattenfalls åtagande</div>
+          <p>Uppdatera Biodiversity Footprint Assessment (BFA). Pilottest av kvantifieringsverktyget CLIMB. Uppgradera och förbättra biodiversitetsmått i verksamheten. ESRS E4-rapportering.</p>
+        </div>
+        <div class="card-capabilities">
+          <h4>ArcGIS-förmågor som löser detta</h4>
+          <span class="capability-tag"><span class="tag-num">2</span> Spatial analys</span>
+          <span class="capability-tag"><span class="tag-num">8</span> Spatial berikning</span>
+          <span class="capability-tag"><span class="tag-num">11</span> Big Data</span>
+          <span class="capability-tag"><span class="tag-num">5</span> Dashboards</span>
+          <span class="capability-tag"><span class="tag-num">1</span> Kartografi</span>
+          <span class="capability-tag"><span class="tag-num">14</span> Storytelling</span>
+        </div>
+        <div class="card-products">
+          <div class="card-products-label">Konkreta produkter</div>
+          <div class="product-list">ArcGIS Pro med ModelBuilder för BFA-beräkningar baserade på MSA · Notebooks för integrering med CLIMB-modellen · Spatial Enrich med globala biodiversitetsdata · StoryMaps för ESRS E4-kommunikation · Dashboards för löpande uppföljning</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 6 -->
+    <div class="solution-card">
+      <div class="card-visual theme-nature">
+        <div class="card-visual-number">Lösning 06</div>
+        <div class="card-visual-icon">🌿</div>
+        <div class="card-visual-title">Naturbaserade lösningar — skog, våtmark &amp; torvmark</div>
+      </div>
+      <div class="card-content">
+        <div class="card-challenge">
+          <div class="card-challenge-label">Vattenfalls åtagande</div>
+          <p>Skydda skogar och våtmarker, med start i egen mark. Restaurering av upp till 1 500 ha torvmark i Wales. Bedöma potential att restaurera skog/våtmark på Vattenfalls mark. Naturbaserade lösningar som gynnar biodiversitet, klimat och samhälle.</p>
+        </div>
+        <div class="card-capabilities">
+          <h4>ArcGIS-förmågor som löser detta</h4>
+          <span class="capability-tag"><span class="tag-num">3</span> Bild- &amp; fjärranalys</span>
+          <span class="capability-tag"><span class="tag-num">2</span> Spatial analys</span>
+          <span class="capability-tag"><span class="tag-num">13</span> Reality Capture</span>
+          <span class="capability-tag"><span class="tag-num">10</span> AI-tolkning</span>
+          <span class="capability-tag"><span class="tag-num">6</span> Fältappar</span>
+          <span class="capability-tag"><span class="tag-num">9</span> IoT &amp; realtid</span>
+        </div>
+        <div class="card-products">
+          <div class="card-products-label">Konkreta produkter</div>
+          <div class="product-list">ArcGIS Image för tidsserieanalys av våtmarksrestaurering · Drone2Map för dokumentation av torvmarksprojekt · Deep Learning för automatisk klassificering av habitattyper · Field Maps för fältverifiering · Velocity för hydrologisk realtidsövervakning</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CARD 7 -->
+    <div class="solution-card">
+      <div class="card-visual theme-monitoring">
+        <div class="card-visual-number">Lösning 07</div>
+        <div class="card-visual-icon">🎯</div>
+        <div class="card-visual-title">Koncernövergripande biodiversitets&shy;dashboard</div>
+      </div>
+      <div class="card-content">
+        <div class="card-challenge">
+          <div class="card-challenge-label">Vattenfalls åtagande</div>
+          <p>Implementera monitoreingsramverk och detaljerade roadmaps 2025–2026. Årlig hållbarhetsrapportering (ESRS E4). Halvtidsöversyn av transitionsplanen 2027. Styrning via Environmental Action Plan.</p>
+        </div>
+        <div class="card-capabilities">
+          <h4>ArcGIS-förmågor som löser detta</h4>
+          <span class="capability-tag"><span class="tag-num">5</span> Dashboards</span>
+          <span class="capability-tag"><span class="tag-num">12</span> Informationsportaler</span>
+          <span class="capability-tag"><span class="tag-num">14</span> Storytelling</span>
+          <span class="capability-tag"><span class="tag-num">1</span> Kartografi</span>
+          <span class="capability-tag"><span class="tag-num">8</span> Spatial berikning</span>
+        </div>
+        <div class="card-products">
+          <div class="card-products-label">Konkreta produkter</div>
+          <div class="product-list">ArcGIS Experience Builder för koncern-COP biodiversitet · Dashboards med KPI:er per Business Area · ArcGIS Hub för intern/extern transparens · StoryMaps för årsrapportering ESRS E4 · Portal för Natura 2000/Ramsar-dokumentation</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ===== MATRIX ===== -->
+<section class="matrix-section">
+  <div class="matrix-content">
+    <div style="text-align:center"><div class="section-label">Komplett mappning</div></div>
+    <h2>14 förmågor × 7 lösningskoncept</h2>
+    <p class="intro-text">Matrisen visar vilka av ArcGIS-plattformens 14 geospatiala förmågor som är primära respektive stödjande i varje lösningskoncept. Fyllda cirklar indikerar kärnförmåga, halvfyllda en stödjande roll.</p>
+    <div class="matrix-table-wrap">
+      <table class="matrix-table">
+        <thead>
+          <tr>
+            <th>ArcGIS-förmåga</th>
+            <th>01 Artskydd vattenkraft</th>
+            <th>02 Havsbaserad vind</th>
+            <th>03 Kraftlednings&shy;korridorer</th>
+            <th>04 Leveranskedja</th>
+            <th>05 BFA &amp; mätning</th>
+            <th>06 Naturbaserade lösn.</th>
+            <th>07 Koncern&shy;dashboard</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1. Kartografi & visualisering</td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-primary"></span></td></tr>
+          <tr><td>2. Spatial analys & datavetenskap</td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-secondary"></span></td></tr>
+          <tr><td>3. Bild- & fjärranalys</td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-none"></span></td></tr>
+          <tr><td>4. 3D-visualisering & analys</td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-none"></span></td><td><span class="matrix-dot dot-none"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-none"></span></td></tr>
+          <tr><td>5. Dashboards & lägesbilder</td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-primary"></span></td></tr>
+          <tr><td>6. Fältappar & mobila arbetsflöden</td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-none"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-none"></span></td></tr>
+          <tr><td>7. Ruttning & logistik</td><td><span class="matrix-dot dot-none"></span></td><td><span class="matrix-dot dot-none"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-none"></span></td><td><span class="matrix-dot dot-none"></span></td><td><span class="matrix-dot dot-none"></span></td></tr>
+          <tr><td>8. Geokodning & spatial berikning</td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-primary"></span></td></tr>
+          <tr><td>9. IoT & realtidsanalys</td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-none"></span></td><td><span class="matrix-dot dot-none"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-secondary"></span></td></tr>
+          <tr><td>10. AI & automatiserad tolkning</td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-none"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-none"></span></td></tr>
+          <tr><td>11. Big Data & storskalig bearbetning</td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-none"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-secondary"></span></td></tr>
+          <tr><td>12. Portaler & datadelning</td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-primary"></span></td></tr>
+          <tr><td>13. Reality Capture & digital tvilling</td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-none"></span></td><td><span class="matrix-dot dot-none"></span></td><td><span class="matrix-dot dot-none"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-none"></span></td></tr>
+          <tr><td>14. Storytelling & narrativ</td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-primary"></span></td><td><span class="matrix-dot dot-secondary"></span></td><td><span class="matrix-dot dot-primary"></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="matrix-legend">
+      <div class="legend-item"><span class="matrix-dot dot-primary"></span> Kärnförmåga</div>
+      <div class="legend-item"><span class="matrix-dot dot-secondary"></span> Stödjande förmåga</div>
+      <div class="legend-item"><span class="matrix-dot dot-none" style="border:1px dashed rgba(255,255,255,0.2); width:12px; height:12px;"></span> Ej primär</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="cta-section">
+  <div class="section-label">Nästa steg</div>
+  <h2>Redo att sätta igång?</h2>
+  <p>Tre konkreta steg för att ta Vattenfalls biodiversitetsarbete från plan till geospatial verklighet.</p>
+  <div class="cta-steps">
+    <div class="cta-step">
+      <div class="cta-step-num">1</div>
+      <h4>Prioriterings&shy;workshop</h4>
+      <p>Gemensam session där vi väljer 2–3 lösningskoncept att pilotköra baserat på er roadmap 2025–2026.</p>
+    </div>
+    <div class="cta-step">
+      <div class="cta-step-num">2</div>
+      <h4>Proof of Concept</h4>
+      <p>Inom 6–8 veckor bygger vi en fungerande prototyp med verklig data — t.ex. artskyddssystemet för vattenkraft.</p>
+    </div>
+    <div class="cta-step">
+      <div class="cta-step-num">3</div>
+      <h4>Skalning &amp; integration</h4>
+      <p>Från pilot till produktion. Integration med befintliga system, utbildning, och roadmap för övriga koncept.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <strong>Esri Sverige</strong> — Strategiskt lösningskoncept för Vattenfall Biodiversity Transition Plan 2030<br>
+  Baserat på Vattenfalls publicerade Biodiversity Transition Plan 2030 (v1.0, 2025-05-16) och ArcGIS-plattformens 14 geospatiala förmågor.<br>
+  Kontakt: mattias.bovin@esri.se, lösningsexpert på Esri Sverige
+</footer>
+
+</body>
+</html>
